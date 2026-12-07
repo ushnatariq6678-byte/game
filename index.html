@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Desi Street Multiplayer</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Courier New", Courier, monospace;
+      background: #141812;
+      color: #162011;
+      margin: 0;
+      padding: 20px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pixel-card {
+      background: #c7df6b;
+      border: 4px solid #233018;
+      box-shadow: 0 8px 0 #233018;
+      border-radius: 10px;
+      padding: 24px;
+      width: 100%;
+      max-width: 560px;
+      color: #162011;
+    }
+
+    .pixel-btn {
+      background: #6c8e3b;
+      color: #f4fce3;
+      border: 3px solid #233018;
+      box-shadow: 0 4px 0 #233018;
+      border-radius: 6px;
+      padding: 9px 15px;
+      margin: 4px;
+      font-family: inherit;
+      font-weight: bold;
+      font-size: 13px;
+      cursor: pointer;
+      letter-spacing: 0.4px;
+    }
+    .pixel-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #233018;
+    }
+    .pixel-btn.secondary {
+      background: #9bb84c;
+      color: #162011;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px 12px;
+      margin: 6px 0 12px 0;
+      border: 3px solid #233018;
+      border-radius: 6px;
+      background: #eef8c5;
+      color: #162011;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: bold;
+    }
+
+    .auth-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .auth-tab {
+      flex: 1;
+      padding: 8px;
+      text-align: center;
+      border: 3px solid #233018;
+      border-radius: 6px;
+      background: #9bb84c;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .auth-tab.active {
+      background: #6c8e3b;
+      color: #f4fce3;
+    }
+
+    /* 1. Start Page with 350px START button */
+    #start-page {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      max-width: 820px;
+    }
+    .start-stage {
+      position: relative;
+      width: 100%;
+      max-width: 800px;
+      border: 4px solid #233018;
+      box-shadow: 0 10px 0 #233018;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #c7df6b;
+    }
+    .start-stage img.bg-start {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .start-btn-overlay {
+      position: absolute;
+      left: 50%;
+      top: 56%;
+      transform: translate(-50%, -50%);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .start-btn-overlay img {
+      height: 350px;
+      width: auto;
+      filter: drop-shadow(0 6px 0 rgba(20, 24, 18, 0.8));
+      transition: transform 0.12s ease;
+    }
+    .start-btn-overlay:hover img {
+      transform: scale(1.05);
+    }
+
+    #auth-page, #character-select-page, #mode-select-page, #middle-game-page, #game-screen {
+      display: none;
+    }
+
+    /* Character Carousel (< [Character Image + Name] >) */
+    .char-carousel {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      margin: 14px 0;
+    }
+    .arrow-btn {
+      background: #6c8e3b;
+      color: #f4fce3;
+      border: 3px solid #233018;
+      box-shadow: 0 4px 0 #233018;
+      border-radius: 8px;
+      width: 48px;
+      height: 48px;
+      font-family: inherit;
+      font-size: 22px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .arrow-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #233018;
+    }
+    .char-slot-btn {
+      background: #eef8c5;
+      border: 4px solid #233018;
+      box-shadow: 0 5px 0 #233018;
+      border-radius: 10px;
+      padding: 14px 18px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      min-width: 190px;
+      font-family: inherit;
+      color: #162011;
+    }
+    .char-slot-btn img {
+      width: 112px;
+      height: 112px;
+      image-rendering: pixelated;
+      object-fit: contain;
+    }
+    .char-slot-name {
+      font-size: 16px;
+      font-weight: bold;
+    }
+
+    .middle-stage {
+      position: relative;
+      width: 100%;
+      max-width: 800px;
+      border: 4px solid #233018;
+      box-shadow: 0 10px 0 #233018;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #c7df6b;
+    }
+    .middle-stage img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .game-zone-btn {
+      position: absolute;
+      top: 30%;
+      height: 62%;
+      background: transparent;
+      border: none;
+      outline: none;
+      cursor: pointer;
+      padding: 0;
+    }
+    #zone-pakran-pakrai {
+      left: 22%;
+      width: 26%;
+    }
+    #zone-baraf-pani {
+      left: 51%;
+      width: 27%;
+    }
+
+    /* Gameplay Layout */
+    #game-screen {
+      width: 100%;
+      max-width: 1080px;
+      gap: 18px;
+      justify-content: center;
+      align-items: flex-start;
+      color: #f4fce3;
+    }
+    .top-hud-bar {
+      margin-bottom: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+    }
+    .map-stage-wrap {
+      position: relative;
+      width: 760px;
+      max-width: 100%;
+    }
+    canvas {
+      display: block;
+      width: 760px;
+      max-width: 100%;
+      border: 4px solid #c7df6b;
+      border-radius: 8px;
+      background: #222;
+    }
+    .bottom-map-bar {
+      margin-top: 10px;
+      padding: 8px 12px;
+      background: #1d2619;
+      border: 2px solid #c7df6b;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+    }
+
+    .chat-corner-btn {
+      position: absolute;
+      right: 12px;
+      bottom: 12px;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: #c7df6b;
+      color: #162011;
+      border: 3px solid #233018;
+      box-shadow: 0 4px 0 #233018;
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 20;
+    }
+    .chat-popover {
+      position: absolute;
+      right: 12px;
+      bottom: 62px;
+      width: 270px;
+      background: rgba(20, 28, 17, 0.96);
+      border: 3px solid #c7df6b;
+      border-radius: 8px;
+      padding: 10px;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 25;
+      color: #f4fce3;
+      font-size: 12px;
+    }
+    .chat-messages {
+      max-height: 150px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding-right: 4px;
+    }
+    .chat-input-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .chat-input-row input {
+      margin: 0;
+      padding: 6px 8px;
+      font-size: 12px;
+      flex: 1;
+    }
+    .chat-input-row button {
+      margin: 0;
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+
+    #sidebar {
+      width: 250px;
+      background: #1d2619;
+      color: #f4fce3;
+      padding: 16px;
+      border-radius: 10px;
+      border: 3px solid #c7df6b;
+    }
+
+    .black-overlay {
+      position: fixed;
+      inset: 0;
+      background: #050508;
+      color: #ffffff;
+      z-index: 1000;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+    }
+    .black-overlay h1 {
+      font-size: 42px;
+      margin: 8px 0;
+    }
+    #role-banner {
+      padding: 8px 12px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      background: #1d2619;
+      border: 2px solid #c7df6b;
+      color: #f4fce3;
+      font-size: 13px;
+      display: none;
+    }
+    .msg-box {
+      margin-top: 10px;
+      font-weight: bold;
+      font-size: 13px;
+      min-height: 18px;
+    }
+    .msg-error { color: #8f1d1d; }
+    .msg-success { color: #1b4d1e; }
+  </style>
+</head>
+<body>
+
+  <!-- Black Screens for Gameplay -->
+  <div id="role-black-screen" class="black-overlay">
+    <p style="color: #9ca3af; letter-spacing: 2px;">ROUND STARTING</p>
+    <h1 id="role-black-title"></h1>
+    <p id="role-black-sub" style="color: #c7df6b; font-size: 18px;"></p>
+    <button class="pixel-btn" onclick="enterMapNow()">Enter Map</button>
+  </div>
+
+  <div id="catcher-hide-screen" class="black-overlay">
+    <p style="color: #f87171; letter-spacing: 2px;">HIDING PHASE IN PROGRESS</p>
+    <h1>👀 Hiders Are Hiding...</h1>
+    <p id="catcher-hide-timer" style="font-size: 32px; font-weight: bold; color: #c7df6b;"></p>
+    <p style="color: #d1d5db; max-width: 460px;">
+      You cannot see the map yet while hiders find their hiding spots. Get ready to hunt and listen for footsteps!
+    </p>
+  </div>
+
+  <div id="outcome-black-screen" class="black-overlay">
+    <h1 id="outcome-black-heading"></h1>
+    <p id="outcome-black-detail" style="color: #d1d5db; font-size: 18px; max-width: 520px;"></p>
+    <div style="margin-top: 16px;">
+      <button class="pixel-btn" onclick="hideOutcomeScreen()">Spectate / View Map</button>
+      <button class="pixel-btn secondary" onclick="replayCurrentMode()">Play Again</button>
+    </div>
+  </div>
+
+  <!-- PAGE 1: START PAGE -->
+  <div id="start-page">
+    <div class="start-stage">
+      <img class="bg-start" src="/static/flow/Start%20page.png" alt="Start Page" />
+      <button class="start-btn-overlay" onclick="goToAuthPage()" aria-label="Start Game">
+        <img src="/static/flow/start%20button.png" alt="START" />
+      </button>
+    </div>
+  </div>
+
+  <!-- PAGE 2: LOGIN / SIGNUP WITH GMAIL VALIDATION & VERIFICATION -->
+  <div id="auth-page" class="pixel-card">
+    <h2 style="margin-top: 0;">✉️ GMAIL LOGIN / SIGN UP</h2>
+
+    <div class="auth-tabs">
+      <div id="tab-login" class="auth-tab active" onclick="switchAuthTab('login')">Login</div>
+      <div id="tab-signup" class="auth-tab" onclick="switchAuthTab('signup')">Sign Up</div>
+    </div>
+
+    <div id="signup-username-wrap" style="display: none;">
+      <label for="auth-username">Player Name:</label>
+      <input id="auth-username" type="text" placeholder="Enter your player name (e.g. Ushu)" />
+    </div>
+
+    <label for="auth-email">Gmail Address:</label>
+    <input id="auth-email" type="email" placeholder="yourname@gmail.com" />
+
+    <label for="auth-password">Password (min 6 chars):</label>
+    <input id="auth-password" type="password" placeholder="••••••••" />
+
+    <div>
+      <button id="auth-submit-btn" class="pixel-btn" onclick="submitAuthForm()">Login with Gmail</button>
+      <button id="resend-verify-btn" class="pixel-btn secondary" style="display: none;" onclick="resendVerificationEmail()">
+        Resend Verification Email
+      </button>
+      <button id="check-verify-btn" class="pixel-btn secondary" style="display: none;" onclick="checkEmailVerifiedAndContinue()">
+        I Verified My Gmail — Continue
+      </button>
+    </div>
+
+    <div id="auth-feedback" class="msg-box"></div>
+  </div>
+
+  <!-- PAGE 2.5: CHARACTER NAME & CHARACTER CAROUSEL -->
+  <div id="character-select-page" class="pixel-card">
+    <h2 style="margin-top: 0;">🎭 CHARACTER NAME & SELECT</h2>
+
+    <label for="character-name-input">Enter Character Name:</label>
+    <input id="character-name-input" type="text" placeholder="Type your character name..." />
+
+    <div class="char-carousel">
+      <button class="arrow-btn" onclick="cycleCharacter(-1)" aria-label="Previous Character">&lt;</button>
+
+      <button id="char-slot-btn" class="char-slot-btn" onclick="handleCharacterSlotClick()">
+        <img id="char-slot-img" src="/static/flow/avatar.png" alt="Character Preview" />
+        <span id="char-slot-name" class="char-slot-name">ch.sahab</span>
+      </button>
+
+      <button class="arrow-btn" onclick="cycleCharacter(1)" aria-label="Next Character">&gt;</button>
+    </div>
+
+    <div id="char-feedback" class="msg-box" style="text-align: center;">Click unlocked character to continue</div>
+  </div>
+
+  <!-- PAGE 3: ONLINE MATCH OR PRIVATE ROOM -->
+  <div id="mode-select-page" class="pixel-card">
+    <h2 style="margin-top: 0;"> PLAY ONLINE OR WITH FRIENDS</h2>
+    <p style="margin-top: 0;">
+      Character: <strong id="selected-char-display">ch.sahab</strong> (<strong id="signed-in-user">Player</strong>)
+    </p>
+
+    <button class="pixel-btn" onclick="chooseOnlineMatch()">Play Online</button>
+    <button class="pixel-btn secondary" onclick="chooseCreatePrivateRoom()"> Create Room & Play with Friends</button>
+
+    <hr style="border: 2px solid #233018; margin: 16px 0;" />
+
+    <label for="room-code-input">Have a Room Code? Join a Friend's Room:</label>
+    <input id="room-code-input" type="text" placeholder="5-CHAR CODE" style="text-transform: uppercase;" />
+    <button class="pixel-btn" onclick="chooseJoinByCode()">Join Room by Code</button>
+
+    <div id="lobby-feedback" class="msg-box"></div>
+  </div>
+
+  <!-- PAGE 4: MIDDLE PAGE (CLICK DIRECTLY ON PAKRAN PAKRAI OR BARAF PANI LOGO) -->
+  <div id="middle-game-page">
+    <div class="middle-stage">
+      <img src="/static/flow/middle.png" alt="Choose A Game — Pakran Pakrai or Baraf Pani" />
+      <button id="zone-pakran-pakrai" class="game-zone-btn" onclick="selectGameFromMiddle('chupan_chupai')" aria-label="Pakran Pakrai"></button>
+      <button id="zone-baraf-pani" class="game-zone-btn" onclick="selectGameFromMiddle('baraf_pani')" aria-label="Baraf Pani"></button>
+    </div>
+  </div>
+
+  <!-- GAMEPLAY SCREEN -->
+  <div id="game-screen">
+    <div>
+      <div class="top-hud-bar">
+        <div>
+          <span><strong>Timer:</strong> <span id="display-timer">--</span>s</span>
+          <span style="margin-left: 12px;">WASD / Arrows = Move | <strong>SPACE</strong> = Action</span>
+        </div>
+        <div>
+          <button class="pixel-btn secondary" onclick="toggleHitboxes()">🧱 Toggle Hitboxes</button>
+          <button class="pixel-btn secondary" onclick="cycleZoom()">🔍 Zoom: <span id="zoom-label">1.65x</span></button>
+        </div>
+      </div>
+
+      <div id="role-banner"></div>
+
+      <div class="map-stage-wrap">
+        <canvas id="game-canvas" width="760" height="520"></canvas>
+
+        <button class="chat-corner-btn" onclick="toggleChatBox()" title="Open Room Chat" aria-label="Open Room Chat">💬</button>
+
+        <div id="chat-popover" class="chat-popover">
+          <div style="font-weight: bold; border-bottom: 1px solid #6c8e3b; padding-bottom: 4px;">
+            Room Chat
+          </div>
+          <div id="chat-messages" class="chat-messages"></div>
+          <div class="chat-input-row">
+            <input id="chat-input" type="text" placeholder="Say something..." maxlength="200" onkeydown="handleChatKey(event)" />
+            <button class="pixel-btn" onclick="sendChatMessage()">Send</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="bottom-map-bar">
+        <div>
+          <strong>Room Code:</strong> <span id="display-room-code"></span>
+          <span style="margin-left: 12px;"><strong>Players:</strong> <span id="display-player-count">0</span>/7</span>
+          <span id="map-status-note" style="margin-left: 10px; color: #c7df6b;"></span>
+        </div>
+        <button id="single-start-game-btn" class="pixel-btn" onclick="startSelectedGame()">❄️ Start Baraf Pani</button>
+      </div>
+    </div>
+
+    <div id="sidebar">
+      <h3 style="margin-top: 0;">🏆 Leaderboard</h3>
+      <ol id="leaderboard-list" style="padding-left: 18px; margin-bottom: 0;"></ol>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-analytics.js";
+    import {
+      getAuth,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      sendEmailVerification,
+      updateProfile
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBVQXU-Lz7LnA3fluOKSSN5GvJ6Q5YkkjI",
+      authDomain: "pak-pixal.firebaseapp.com",
+      projectId: "pak-pixal",
+      storageBucket: "pak-pixal.firebasestorage.app",
+      messagingSenderId: "835978533090",
+      appId: "1:835978533090:web:17de85d042b351fa9566bb",
+      measurementId: "G-4THTHEYHWG"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    try { getAnalytics(app); } catch (_) {}
+    const auth = getAuth(app);
+
+    const CHARACTERS = [
+      { name: "ch.sahab", unlocked: true, img: "/static/flow/avatar.png" },
+      { name: "burger uns", unlocked: false, img: "/static/flow/locked.png" },
+      { name: "shabana phoopo", unlocked: false, img: "/static/flow/locked.png" },
+      { name: "momo baji", unlocked: false, img: "/static/flow/locked.png" },
+      { name: "shappatar sajjad", unlocked: false, img: "/static/flow/locked.png" }
+    ];
+
+    let authMode = "login";
+    let pendingUser = null;
+    let verifiedUsername = "Player";
+    let chosenCharacterPreset = "ch.sahab";
+    let charIndex = 0;
+    let pendingRoomAction = null;
+    let selectedGameMode = "baraf_pani";
+
+    function syncStartButtonLabel(mode) {
+      selectedGameMode = mode || "baraf_pani";
+      const btn = document.getElementById("single-start-game-btn");
+      btn.innerText = selectedGameMode === "chupan_chupai" ? "🙈 Start Pakran Pakrai" : "❄️ Start Baraf Pani";
+    }
+
+    function showPage(pageId) {
+      ["start-page", "auth-page", "character-select-page", "mode-select-page", "middle-game-page", "game-screen"].forEach((id) => {
+        const el = document.getElementById(id);
+        el.style.display = id === pageId ? (id === "game-screen" ? "flex" : "block") : "none";
+      });
+    }
+
+    function setAuthMessage(text, isError = false) {
+      const box = document.getElementById("auth-feedback");
+      box.innerText = text;
+      box.className = `msg-box ${isError ? "msg-error" : "msg-success"}`;
+    }
+
+    function validateGmailInputs(email, password, username, isSignup) {
+      const gmailRegex = /^[a-zA-Z0-9._%+-]+@gmail\.com$/i;
+      if (!gmailRegex.test(email)) {
+        return "Please enter a valid @gmail.com address.";
+      }
+      if (!password || password.length < 6) {
+        return "Password must be at least 6 characters long.";
+      }
+      if (isSignup && (!username || username.trim().length < 2)) {
+        return "Please enter a player name (at least 2 characters).";
+      }
+      return null;
+    }
+
+    function renderCharacterCarousel() {
+      const item = CHARACTERS[charIndex];
+      document.getElementById("char-slot-img").src = item.img;
+      document.getElementById("char-slot-name").innerText = item.name;
+    }
+
+    window.cycleCharacter = function (delta) {
+      charIndex = (charIndex + delta + CHARACTERS.length) % CHARACTERS.length;
+      renderCharacterCarousel();
+      document.getElementById("char-feedback").innerText = CHARACTERS[charIndex].unlocked
+        ? "Click unlocked character to continue"
+        : "Click character to check status";
+      document.getElementById("char-feedback").className = "msg-box";
+    };
+
+    window.handleCharacterSlotClick = function () {
+      const item = CHARACTERS[charIndex];
+      const feedback = document.getElementById("char-feedback");
+      if (!item.unlocked) {
+        feedback.innerText = "LOCKED";
+        feedback.className = "msg-box msg-error";
+        return;
+      }
+
+      const typedCharName = document.getElementById("character-name-input").value.trim();
+      chosenCharacterPreset = item.name;
+      if (typedCharName) {
+        verifiedUsername = typedCharName;
+      }
+      document.getElementById("selected-char-display").innerText =
+        typedCharName ? `${typedCharName} (${item.name})` : item.name;
+      showPage("mode-select-page");
+    };
+
+    window.goToAuthPage = function () {
+      showPage("auth-page");
+    };
+
+    window.switchAuthTab = function (mode) {
+      authMode = mode;
+      document.getElementById("tab-login").classList.toggle("active", mode === "login");
+      document.getElementById("tab-signup").classList.toggle("active", mode === "signup");
+      document.getElementById("signup-username-wrap").style.display = mode === "signup" ? "block" : "none";
+      document.getElementById("auth-submit-btn").innerText =
+        mode === "signup" ? "Sign Up & Verify Gmail" : "Login with Gmail";
+      setAuthMessage("");
+    };
+
+    function completeAuthSuccess(user, fallbackName) {
+      verifiedUsername = (user.displayName || fallbackName || user.email.split("@")[0] || "Player").trim();
+      document.getElementById("signed-in-user").innerText = user.email;
+      renderCharacterCarousel();
+      showPage("character-select-page");
+    }
+
+    window.submitAuthForm = async function () {
+      const email = document.getElementById("auth-email").value.trim().toLowerCase();
+      const password = document.getElementById("auth-password").value;
+      const username = document.getElementById("auth-username").value.trim();
+
+      const validationError = validateGmailInputs(email, password, username, authMode === "signup");
+      if (validationError) {
+        setAuthMessage(validationError, true);
+        return;
+      }
+
+      try {
+        if (authMode === "signup") {
+          const cred = await createUserWithEmailAndPassword(auth, email, password);
+          pendingUser = cred.user;
+          await updateProfile(cred.user, { displayName: username });
+          await sendEmailVerification(cred.user);
+
+          document.getElementById("resend-verify-btn").style.display = "inline-block";
+          document.getElementById("check-verify-btn").style.display = "inline-block";
+          setAuthMessage(
+            `Verification link sent to ${email}! Check your Gmail inbox/spam, verify it, then click "I Verified My Gmail — Continue".`,
+            false
+          );
+        } else {
+          const cred = await signInWithEmailAndPassword(auth, email, password);
+          pendingUser = cred.user;
+          await cred.user.reload();
+
+          if (!cred.user.emailVerified) {
+            document.getElementById("resend-verify-btn").style.display = "inline-block";
+            document.getElementById("check-verify-btn").style.display = "inline-block";
+            setAuthMessage(
+              "Your Gmail is not verified yet! Please verify your inbox or click Resend Verification Email.",
+              true
+            );
+            return;
+          }
+
+          completeAuthSuccess(cred.user, email.split("@")[0]);
+        }
+      } catch (err) {
+        setAuthMessage(err.message || "Authentication failed.", true);
+      }
+    };
+
+    window.resendVerificationEmail = async function () {
+      const user = pendingUser || auth.currentUser;
+      if (!user) {
+        setAuthMessage("Please sign up or log in first.", true);
+        return;
+      }
+      try {
+        await sendEmailVerification(user);
+        setAuthMessage(`Verification email resent to ${user.email}!`, false);
+      } catch (err) {
+        setAuthMessage(err.message || "Could not resend verification email.", true);
+      }
+    };
+
+    window.checkEmailVerifiedAndContinue = async function () {
+      const user = pendingUser || auth.currentUser;
+      if (!user) {
+        setAuthMessage("No active account found. Please submit the form first.", true);
+        return;
+      }
+      try {
+        await user.reload();
+        if (user.emailVerified) {
+          const typedName = document.getElementById("auth-username").value.trim();
+          completeAuthSuccess(user, typedName || user.email.split("@")[0]);
+        } else {
+          setAuthMessage("Still unverified! Open your Gmail verification link and try again.", true);
+        }
+      } catch (err) {
+        setAuthMessage(err.message || "Verification check failed.", true);
+      }
+    };
+
+    // WebSocket + Room/Game/Chat Flow
+    const wsProtocol = location.protocol === "https:" ? "wss:" : "ws:";
+    const ws = new WebSocket(`${wsProtocol}//${location.host}/ws`);
+
+    let myPlayerId = null;
+    let latestState = null;
+    let lastRoundToken = null;
+    let shownLostScreen = false;
+    let shownFinalOutcome = false;
+    let showHitboxes = false;
+    const pressedKeys = new Set();
+
+    const WORLD_WIDTH = 760;
+    const WORLD_HEIGHT = 520;
+    const ZOOM_LEVELS = [1.65, 2.0, 1.35];
+    let zoomIndex = 0;
+
+    const canvas = document.getElementById("game-canvas");
+    const ctx = canvas.getContext("2d");
+
+    const mapImg = new Image();
+    mapImg.src = "/static/map.PNG";
+
+    const spriteCache = {};
+    function getSpriteImage(filename) {
+      const encodedName = encodeURIComponent(filename);
+      const src = `/static/${encodedName}`;
+      if (!spriteCache[src]) {
+        const img = new Image();
+        img.src = src;
+        spriteCache[src] = img;
+      }
+      return spriteCache[src];
+    }
+
+    window.toggleChatBox = function () {
+      const box = document.getElementById("chat-popover");
+      const isOpen = box.style.display === "flex";
+      box.style.display = isOpen ? "none" : "flex";
+      if (!isOpen) {
+        document.getElementById("chat-input").focus();
+      }
+    };
+
+    window.handleChatKey = function (e) {
+      e.stopPropagation();
+      if (e.key === "Enter") {
+        e.preventDefault();
+        sendChatMessage();
+      }
+    };
+
+    window.sendChatMessage = function () {
+      const input = document.getElementById("chat-input");
+      const text = input.value.trim();
+      if (!text || ws.readyState !== WebSocket.OPEN) return;
+      ws.send(JSON.stringify({ action: "chat", text }));
+      input.value = "";
+    };
+
+    function appendChatMessage(sender, text) {
+      const list = document.getElementById("chat-messages");
+      const item = document.createElement("div");
+      item.innerHTML = `<strong style="color:#c7df6b;">${sender}:</strong> <span>${text}</span>`;
+      list.appendChild(item);
+      list.scrollTop = list.scrollHeight;
+    }
+
+    window.chooseOnlineMatch = function () {
+      pendingRoomAction = { type: "online" };
+      showPage("middle-game-page");
+    };
+
+    window.chooseCreatePrivateRoom = function () {
+      pendingRoomAction = { type: "create" };
+      showPage("middle-game-page");
+    };
+
+    window.chooseJoinByCode = function () {
+      const code = document.getElementById("room-code-input").value.trim().toUpperCase();
+      if (!code) {
+        document.getElementById("lobby-feedback").innerText = "Enter a room code first!";
+        return;
+      }
+      pendingRoomAction = { type: "code", code };
+      showPage("middle-game-page");
+    };
+
+    window.selectGameFromMiddle = function (mode) {
+      syncStartButtonLabel(mode);
+      const actionObj = pendingRoomAction || { type: "online" };
+
+      if (actionObj.type === "create") {
+        ws.send(JSON.stringify({ action: "create_room", username: verifiedUsername }));
+      } else if (actionObj.type === "code") {
+        ws.send(JSON.stringify({ action: "join_room", username: verifiedUsername, room_code: actionObj.code }));
+      } else {
+        ws.send(JSON.stringify({ action: "join_room", username: verifiedUsername, room_code: "" }));
+      }
+
+      setTimeout(() => {
+        ws.send(JSON.stringify({ action: "select_mode", mode }));
+        ws.send(JSON.stringify({ action: "start_game", mode }));
+      }, 150);
+    };
+
+    window.startSelectedGame = function () {
+      ws.send(JSON.stringify({ action: "start_game", mode: selectedGameMode }));
+    };
+
+    window.cycleZoom = function () {
+      zoomIndex = (zoomIndex + 1) % ZOOM_LEVELS.length;
+      document.getElementById("zoom-label").innerText = `${ZOOM_LEVELS[zoomIndex]}x`;
+      if (latestState) renderCanvas(latestState);
+    };
+
+    window.toggleHitboxes = function () {
+      showHitboxes = !showHitboxes;
+      if (latestState) renderCanvas(latestState);
+    };
+
+    window.enterMapNow = function () {
+      document.getElementById("role-black-screen").style.display = "none";
+    };
+
+    window.hideOutcomeScreen = function () {
+      document.getElementById("outcome-black-screen").style.display = "none";
+    };
+
+    window.replayCurrentMode = function () {
+      hideOutcomeScreen();
+      startSelectedGame();
+    };
+
+    function triggerSpacebar() {
+      if (ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify({ action: "spacebar" }));
+      }
+    }
+
+    ws.onmessage = (event) => {
+      const msg = JSON.parse(event.data);
+
+      if (msg.type === "error") {
+        document.getElementById("lobby-feedback").innerText = msg.message;
+        document.getElementById("map-status-note").innerText = msg.message;
+      }
+
+      if (msg.type === "chat_message") {
+        appendChatMessage(msg.sender, msg.text);
+        document.getElementById("chat-popover").style.display = "flex";
+      }
+
+      if (msg.type === "joined") {
+        myPlayerId = msg.player_id;
+        showPage("game-screen");
+        document.getElementById("display-room-code").innerText = msg.room_code;
+      }
+
+      if (msg.type === "state_update") {
+        latestState = msg.data;
+        if (latestState.game_mode) {
+          syncStartButtonLabel(latestState.game_mode);
+        }
+        updateSidebar(latestState);
+        updateGameScreens(latestState);
+        renderCanvas(latestState);
+      }
+    };
+
+    function updateSidebar(state) {
+      document.getElementById("display-player-count").innerText = state.player_count;
+      const list = document.getElementById("leaderboard-list");
+      list.innerHTML = "";
+      state.leaderboard.forEach((entry) => {
+        const li = document.createElement("li");
+        li.innerText = `${entry.username} — ${entry.points} pts`;
+        list.appendChild(li);
+      });
+    }
+
+    function updateGameScreens(state) {
+      const gs = state.game_state;
+      const roleBanner = document.getElementById("role-banner");
+      const timerEl = document.getElementById("display-timer");
+      const roleBlack = document.getElementById("role-black-screen");
+      const catcherHide = document.getElementById("catcher-hide-screen");
+      const outcomeBlack = document.getElementById("outcome-black-screen");
+
+      if (!gs) {
+        roleBanner.style.display = "none";
+        roleBlack.style.display = "none";
+        catcherHide.style.display = "none";
+        outcomeBlack.style.display = "none";
+        timerEl.innerText = "--";
+        return;
+      }
+
+      const myName = state.players[myPlayerId]?.username || verifiedUsername;
+      const myPgs = gs.players_game_state[myPlayerId];
+      const myRole = myPgs ? myPgs.role.toUpperCase() : "PLAYER";
+
+      const token = `${gs.mode}_${gs.catcher_player_id}_${gs.phase === "countdown" ? "init" : "live"}`;
+      if (gs.phase === "countdown" && lastRoundToken !== token) {
+        lastRoundToken = token;
+        shownLostScreen = false;
+        shownFinalOutcome = false;
+        outcomeBlack.style.display = "none";
+
+        document.getElementById("role-black-title").innerText =
+          myPgs?.role === "catcher"
+            ? `${myName}, you are the CATCHER!`
+            : `${myName}, you are a ${myRole}!`;
+        document.getElementById("role-black-sub").innerText =
+          gs.mode === "chupan_chupai"
+            ? (myPgs?.role === "catcher"
+                ? "Wait on the black screen while hiders hide, then catch them with SPACE!"
+                : "Hide in spots before the hiding timer ends and stay quiet!")
+            : (myPgs?.role === "catcher"
+                ? "Freeze survivors with SPACE before their freeze timer runs out!"
+                : "Run & unfreeze frozen teammates with SPACE before their timer ends!");
+
+        roleBlack.style.display = "flex";
+        setTimeout(() => {
+          roleBlack.style.display = "none";
+        }, 2300);
+      }
+
+      if (gs.mode === "chupan_chupai" && gs.phase === "countdown" && myPgs?.role === "catcher" && roleBlack.style.display === "none") {
+        catcherHide.style.display = "flex";
+        document.getElementById("catcher-hide-timer").innerText = `Hiding Time Left: ${gs.hide_time_remaining}s`;
+      } else {
+        catcherHide.style.display = "none";
+      }
+
+      roleBanner.style.display = "block";
+      if (gs.mode === "chupan_chupai") {
+        if (gs.phase === "countdown") {
+          timerEl.innerText = `Hide: ${gs.hide_time_remaining}s`;
+          roleBanner.innerHTML = `🙈 <strong>PAKRAN PAKRAI</strong> | Role: <strong>${myRole}</strong> | Catcher: <strong>${gs.catcher_username}</strong> — Hide Time: <strong>${gs.hide_time_remaining}s</strong>`;
+        } else {
+          timerEl.innerText = `${gs.catch_time_remaining}s`;
+          roleBanner.innerHTML = `🙈 <strong>PAKRAN PAKRAI</strong> | Role: <strong>${myRole}</strong> | Catcher: <strong>${gs.catcher_username}</strong> | Status: <strong>${(myPgs?.status || "free").toUpperCase()}</strong>`;
+        }
+      } else {
+        if (gs.phase === "countdown") {
+          timerEl.innerText = `Start: ${gs.countdown_remaining}s`;
+          roleBanner.innerHTML = `❄️ <strong>BARAF PANI</strong> | Role: <strong>${myRole}</strong> | Catcher: <strong>${gs.catcher_username}</strong>`;
+        } else {
+          timerEl.innerText = `${gs.time_remaining}s`;
+          roleBanner.innerHTML = `❄️ <strong>BARAF PANI</strong> | Role: <strong>${myRole}</strong> | Catcher: <strong>${gs.catcher_username}</strong> | Status: <strong>${(myPgs?.status || "alive").toUpperCase()}</strong>`;
+        }
+      }
+
+      const isEliminated =
+        (gs.mode === "baraf_pani" && myPgs?.status === "dead") ||
+        (gs.mode === "chupan_chupai" && myPgs?.status === "caught");
+
+      if (gs.phase === "active" && isEliminated && !shownLostScreen) {
+        shownLostScreen = true;
+        document.getElementById("outcome-black-heading").innerText = "You Lost";
+        document.getElementById("outcome-black-heading").style.color = "#f87171";
+        document.getElementById("outcome-black-detail").innerText =
+          gs.mode === "chupan_chupai"
+            ? "The catcher found and caught you!"
+            : "Your freeze timer ran out before a teammate unbarafed you.";
+        outcomeBlack.style.display = "flex";
+      }
+
+      if (gs.phase === "finished" && state.round_result && !shownFinalOutcome) {
+        shownFinalOutcome = true;
+        const playerOutcome = state.round_result.player_outcomes?.[myPlayerId] || "lost";
+        const won = playerOutcome === "won";
+        document.getElementById("outcome-black-heading").innerText = won ? "You Won" : "You Lost";
+        document.getElementById("outcome-black-heading").style.color = won ? "#34d399" : "#f87171";
+        document.getElementById("outcome-black-detail").innerText = state.round_result.winner_text;
+        outcomeBlack.style.display = "flex";
+      }
+    }
+
+    function getCameraOffset(state) {
+      const zoom = ZOOM_LEVELS[zoomIndex];
+      const viewW = canvas.width / zoom;
+      const viewH = canvas.height / zoom;
+
+      const me = state.players?.[myPlayerId];
+      const focusX = me ? me.x + 24 : WORLD_WIDTH / 2;
+      const focusY = me ? me.y + 24 : WORLD_HEIGHT / 2;
+
+      let camX = Math.max(0, Math.min(WORLD_WIDTH - viewW, focusX - viewW / 2));
+      let camY = Math.max(0, Math.min(WORLD_HEIGHT - viewH, focusY - viewH / 2));
+      return { zoom, camX, camY };
+    }
+
+    function renderCanvas(state) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const { zoom, camX, camY } = getCameraOffset(state);
+
+      ctx.save();
+      ctx.scale(zoom, zoom);
+      ctx.translate(-camX, -camY);
+
+      if (mapImg.complete && mapImg.naturalWidth > 0) {
+        ctx.drawImage(mapImg, 0, 0, WORLD_WIDTH, WORLD_HEIGHT);
+      } else {
+        ctx.fillStyle = "#2b2b3d";
+        ctx.fillRect(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
+      }
+
+      if (showHitboxes && state.obstacles) {
+        ctx.save();
+        state.obstacles.forEach((obs) => {
+          ctx.fillStyle = "rgba(239, 68, 68, 0.28)";
+          ctx.strokeStyle = "#ef4444";
+          ctx.lineWidth = 2;
+          ctx.fillRect(obs.x, obs.y, obs.w, obs.h);
+          ctx.strokeRect(obs.x, obs.y, obs.w, obs.h);
+        });
+        ctx.restore();
+      }
+
+      const gs = state.game_state;
+
+      if (gs && gs.mode === "baraf_pani" && gs.red_zone) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(gs.red_zone.center_x, gs.red_zone.center_y, gs.red_zone.current_radius, 0, Math.PI * 2);
+        ctx.strokeStyle = "#ef4444";
+        ctx.lineWidth = 4;
+        ctx.stroke();
+        ctx.fillStyle = "rgba(239, 68, 68, 0.08)";
+        ctx.fill();
+        ctx.restore();
+      }
+
+      if (gs && gs.mode === "chupan_chupai") {
+        (gs.hiding_spots || []).forEach((spot) => {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(spot.x, spot.y, spot.radius || 45, 0, Math.PI * 2);
+          ctx.strokeStyle = "#4ade80";
+          ctx.setLineDash([6, 4]);
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        (gs.footstep_cues || []).forEach((cue) => {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(cue.x, cue.y, 18, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(251, 191, 36, ${Math.min(1, cue.intensity)})`;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.restore();
+        });
+      }
+
+      Object.values(state.players).forEach((p) => {
+        const size = 48;
+        const pgs = gs?.players_game_state?.[p.id];
+        const frameName = pgs?.anim_frame || p.sprite || p.avatar || "avatar.png";
+        const img = getSpriteImage(frameName);
+
+        if (pgs?.status === "dead" || pgs?.status === "caught") {
+          ctx.globalAlpha = 0.35;
+        }
+
+        if (img.complete && img.naturalWidth > 0) {
+          ctx.drawImage(img, p.x, p.y, size, size);
+        } else {
+          ctx.fillStyle = pgs?.active_animation ? "#facc15" : (p.id === myPlayerId ? "#38bdf8" : "#f472b6");
+          ctx.fillRect(p.x, p.y, size, size);
+        }
+
+        if (pgs?.active_animation) {
+          ctx.strokeStyle = "#facc15";
+          ctx.lineWidth = 3;
+          ctx.strokeRect(p.x - 3, p.y - 3, size + 6, size + 6);
+        } else if (pgs?.status === "frozen") {
+          ctx.strokeStyle = "#67e8f9";
+          ctx.lineWidth = 3;
+          ctx.strokeRect(p.x - 2, p.y - 2, size + 4, size + 4);
+        }
+
+        ctx.globalAlpha = 1.0;
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 11px Arial";
+        ctx.textAlign = "center";
+        const roleTag = pgs?.role ? `[${pgs.role.toUpperCase()}] ` : "";
+        let tag = `${roleTag}${p.username}`;
+        if (pgs?.status === "frozen") tag += ` ❄️ (${pgs.freeze_time_left}s)`;
+        if (pgs?.status === "dead" || pgs?.status === "caught") tag += " ❌";
+        ctx.fillText(tag, p.x + size / 2, p.y - 6);
+      });
+
+      ctx.restore();
+    }
+
+    window.addEventListener("keydown", (e) => {
+      if (document.activeElement === document.getElementById("chat-input")) return;
+      if (document.getElementById("game-screen").style.display === "none") return;
+
+      if (e.code === "Space" || e.key === " ") {
+        e.preventDefault();
+        triggerSpacebar();
+        return;
+      }
+
+      const key = e.key.toLowerCase();
+      if (["arrowup", "arrowdown", "arrowleft", "arrowright", "w", "a", "s", "d"].includes(key)) {
+        e.preventDefault();
+        pressedKeys.add(key);
+      }
+    });
+
+    window.addEventListener("keyup", (e) => {
+      pressedKeys.delete(e.key.toLowerCase());
+    });
+
+    setInterval(() => {
+      if (document.getElementById("game-screen").style.display === "none") return;
+      if (ws.readyState !== WebSocket.OPEN) return;
+
+      let dir = null;
+      if (pressedKeys.has("arrowup") || pressedKeys.has("w")) dir = "up";
+      else if (pressedKeys.has("arrowdown") || pressedKeys.has("s")) dir = "down";
+      else if (pressedKeys.has("arrowleft") || pressedKeys.has("a")) dir = "left";
+      else if (pressedKeys.has("arrowright") || pressedKeys.has("d")) dir = "right";
+
+      if (dir) {
+        ws.send(JSON.stringify({ action: "move", direction: dir }));
+      }
+    }, 90);
+
+    mapImg.onload = () => { if (latestState) renderCanvas(latestState); };
+  </script>
+</body>
+</html>
